@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import os
 from collections import defaultdict
 from typing import Any
 from fastapi import WebSocket
@@ -32,8 +33,9 @@ class WebSocketHub:
         try:
             self.redis = aioredis.from_url(settings.REDIS_URL, decode_responses=True)
             await self.redis.ping()
-            self.pubsub_task = asyncio.create_task(self._listen_redis())
-            logger.info("WebSocketHub connected to Redis Pub/Sub at %s", settings.REDIS_URL)
+            if not os.environ.get("VERCEL"):
+                self.pubsub_task = asyncio.create_task(self._listen_redis())
+                logger.info("WebSocketHub connected to Redis Pub/Sub at %s", settings.REDIS_URL)
         except Exception as exc:
             logger.warning("Redis unavailable (%s); running WebSocketHub in local-only mode", exc)
             self.redis = None

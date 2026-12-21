@@ -142,6 +142,28 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
     };
   }, [matchId, refreshMatchAndLeaderboard, refreshMyPredictions]);
 
+  // Fallback HTTP poll when WebSocket is not live (e.g., serverless Vercel deployment)
+  useEffect(() => {
+    if (wsStatus === "live") return;
+    const timer = setInterval(async () => {
+      try {
+        const lastSeq = balls.length > 0 ? balls[balls.length - 1].seq : 0;
+        const bData = await apiFetch<{ balls: Ball[] }>(`/api/matches/${matchId}/balls?since=${lastSeq}`);
+        if (bData.balls.length > 0) {
+          setBalls((prev) => {
+            const existing = new Set(prev.map((p) => p.seq));
+            const next = bData.balls.filter((b) => !existing.has(b.seq));
+            return next.length > 0 ? [...prev, ...next] : prev;
+          });
+          refreshMatchAndLeaderboard();
+        }
+      } catch {
+        // ignore transient poll errors
+      }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [wsStatus, matchId, balls, refreshMatchAndLeaderboard]);
+
   async function toggleWicketAlerts() {
     if (!("Notification" in window)) return;
     if (Notification.permission === "default") {
