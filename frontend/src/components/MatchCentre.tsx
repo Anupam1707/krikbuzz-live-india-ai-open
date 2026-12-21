@@ -1,0 +1,275 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { LogOut, MessageSquare, Radio, Sparkles, Trophy, User as UserIcon } from "lucide-react";
+import AskMatch from "@/components/AskMatch";
+import BallFeed from "@/components/BallFeed";
+import FanChat from "@/components/FanChat";
+import Predictions from "@/components/Predictions";
+import Scoreboard from "@/components/Scoreboard";
+import { apiFetch, clearAuth, getStoredUser } from "@/lib/api";
+import { Ball, ChatMessage, LeaderboardEntry, MatchData, Prediction, User } from "@/lib/types";
+import { MatchWsClient, WsStatus } from "@/lib/ws";
+
+type Tab = "feed" | "predict" | "chat" | "ask";
+
+export default function MatchCentre({ matchId }: { matchId: string }) {
+  const [match, setMatch] = useState<MatchData | null>(null);
+  const [balls, setBalls] = useState<Ball[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [myPredictions, setMyPredictions] = useState<Prediction[]>([]);
+  const [user, setUser] = useState<User | null>(null);
+  const [tab, setTab] = useState<Tab>("feed");
+  const [wsStatus, setWsStatus] = useState<WsStatus>("connecting");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [wicketAlerts, setWicketAlerts] = useState(false);
+
+  const wsRef = useRef<MatchWsClient | null>(null);
+  const wicketAlertsRef = useRef(false);
+  wicketAlertsRef.current = wicketAlerts;
+
+  const refreshMatchAndLeaderboard = useCallback(async () => {
+    try {
+      const [mData, lbData] = await Promise.all([
+        apiFetch<MatchData>(`/api/matches/${matchId}`),
+        apiFetch<{ leaderboard: LeaderboardEntry[] }>(`/api/matches/${matchId}/leaderboard`),
+      ]);
+      setMatch(mData);
+      setLeaderboard(lbData.leaderboard);
+      localStorage.setItem(`krikbuzz_cache_${matchId}`, JSON.stringify(mData));
+    } catch {
+      const cached = localStorage.getItem(`krikbuzz_cache_${matchId}`);
+      if (cached) {
+        setMatch(JSON.parse(cached));
+      }
+    }
+  }, [matchId]);
+
+  const refreshMyPredictions = useCallback(async () => {
+    if (!getStoredUser()) return;
+    try {
+      const res = await apiFetch<{ predictions: Prediction[] }>(`/api/matches/${matchId}/predictions/me`);
+      setMyPredictions(res.predictions);
+    } catch {
+      // ignore if unauthenticated
+    }
+  }, [matchId]);
+
+  useEffect(() => {
+    setUser(getStoredUser() as User | null);
+
+    let cancelled = false;
+    async function init() {
+      setLoading(true);
+      setError(null);
+      try {
+        const [mData, bData, cData, lbData] = await Promise.all([
+          apiFetch<MatchData>(`/api/matches/${matchId}`),
+          apiFetch<{ balls: Ball[] }>(`/api/matches/${matchId}/balls?since=0`),
+          apiFetch<{ messages: ChatMessage[] }>(`/api/matches/${matchId}/chat`),
+          apiFetch<{ leaderboard: LeaderboardEntry[] }>(`/api/matches/${matchId}/leaderboard`),
+        ]);
+        if (cancelled) return;
+        setMatch(mData);
+        setBalls(bData.balls);
+        setMessages(cData.messages);
+        setLeaderboard(lbData.leaderboard);
+        localStorage.setItem(`krikbuzz_cache_${matchId}`, JSON.stringify(mData));
+
+        const lastSeq = bData.balls.length > 0 ? bData.balls[bData.balls.length - 1].seq : 0;
+        const client = new MatchWsClient(
+          matchId,
+          lastSeq,
+          (msg) => {
+            if (msg.type === "ball") {
+              const ball = msg as unknown as Ball;
+              setBalls((prev) => {
+                if (prev.some((p) => p.seq === ball.seq)) return prev;
+                const last = prev[prev.length - 1];
+                if (last && ball.innings < last.innings) {
+                  return [ball];
+                }
+                return [...prev, ball];
+              });
+              if (ball.is_wicket && wicketAlertsRef.current && "Notification" in window && Notification.permission === "granted") {
+                new Notification("WICKET!", {
+                  body: `${ball.bowler} gets ${ball.batter} (${ball.wicket_kind || "out"})!`,
+                });
+              }
+              refreshMatchAndLeaderboard();
+            } else if (msg.type === "commentary") {
+              const seq = msg.seq as number;
+              const commentary = msg.commentary as string;
+              setBalls((prev) =>
+                prev.map((b) => (b.seq === seq ? { ...b, commentary } : b))
+              );
+            } else if (msg.type === "chat") {
+              const chatMsg = msg as unknown as ChatMessage;
+              setMessages((prev) => {
+                if (prev.some((m) => m.id === chatMsg.id)) return prev;
+                return [...prev, chatMsg];
+              });
+            }
+          },
+          setWsStatus
+        );
+        wsRef.current = client;
+        client.connect();
+      } catch (err: unknown) {
+        if (!cancelled) {
+          const cached = localStorage.getItem(`krikbuzz_cache_${matchId}`);
+          if (cached) {
+            setMatch(JSON.parse(cached));
+            setWsStatus("offline");
+          } else {
+            setError(err instanceof Error ? err.message : "Failed to load match");
+          }
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    init();
+    refreshMyPredictions();
+
+    return () => {
+      cancelled = true;
+      wsRef.current?.disconnect();
+    };
+  }, [matchId, refreshMatchAndLeaderboard, refreshMyPredictions]);
+
+  async function toggleWicketAlerts() {
+    if (!("Notification" in window)) return;
+    if (Notification.permission === "default") {
+      const perm = await Notification.requestPermission();
+      setWicketAlerts(perm === "granted");
+    } else if (Notification.permission === "granted") {
+      setWicketAlerts((v) => !v);
+    }
+  }
+
+  function handleLogout() {
+    clearAuth();
+    setUser(null);
+    setMyPredictions([]);
+  }
+
+  return (
+    <div className="mx-auto flex min-h-screen max-w-3xl flex-col px-3 pb-20 pt-3 sm:px-6">
+      <header className="mb-3 flex items-center justify-between">
+        <Link href="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-white">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500 text-sm font-black text-black">
+            K
+          </span>
+          <span>
+            Krikbuzz <span className="text-emerald-400">Live</span>
+          </span>
+        </Link>
+
+        <div className="flex items-center gap-2">
+          {user ? (
+            <div className="flex items-center gap-2">
+              <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-pitch-900 px-3 py-1 text-xs font-medium text-emerald-200">
+                <UserIcon className="h-3.5 w-3.5 text-emerald-400" />
+                {user.name}
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                aria-label="Sign out"
+                className="inline-flex items-center gap-1 rounded-full border border-emerald-800 px-3 py-1 text-xs text-emerald-300 hover:border-emerald-500"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Sign out</span>
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/auth"
+              className="rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-black hover:bg-emerald-400"
+            >
+              Sign in
+            </Link>
+          )}
+        </div>
+      </header>
+
+      <main className="flex-1 space-y-4">
+        {error && (
+          <div role="alert" className="rounded-xl border border-rose-700 bg-rose-950/60 p-4 text-sm text-rose-200">
+            {error}
+          </div>
+        )}
+
+        {match ? (
+          <Scoreboard
+            match={match}
+            balls={balls}
+            wsStatus={wsStatus}
+            wicketAlerts={wicketAlerts}
+            onToggleWicketAlerts={toggleWicketAlerts}
+          />
+        ) : (
+          <div className="h-44 animate-pulse rounded-2xl bg-pitch-900/70" aria-busy="true" />
+        )}
+
+        {match?.innings_summaries && match.innings_summaries.length > 0 && (
+          <div className="rounded-xl border border-emerald-800/60 bg-pitch-900/40 p-3 text-xs">
+            <div className="font-bold text-emerald-300">Innings Summary</div>
+            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-emerald-100/80">
+              {match.innings_summaries[0].highlights.map((h, i) => (
+                <li key={i}>{h}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <nav aria-label="Match sections" className="grid grid-cols-4 gap-1.5 rounded-xl bg-pitch-900/80 p-1">
+          {[
+            { id: "feed" as Tab, label: "Live", icon: Radio },
+            { id: "predict" as Tab, label: "Predict", icon: Trophy },
+            { id: "chat" as Tab, label: "Chat", icon: MessageSquare },
+            { id: "ask" as Tab, label: "Ask AI", icon: Sparkles },
+          ].map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTab(id)}
+              aria-pressed={tab === id}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition focus:outline-none focus:ring-2 focus:ring-emerald-400 ${
+                tab === id
+                  ? "bg-emerald-500 text-black shadow"
+                  : "text-emerald-200/80 hover:text-white"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {tab === "feed" && <BallFeed balls={balls} loading={loading} />}
+        {tab === "predict" && match && (
+          <Predictions
+            matchId={matchId}
+            currentInnings={match.scoreboard.current_innings}
+            currentOver={match.scoreboard.current_over}
+            user={user}
+            myPredictions={myPredictions}
+            leaderboard={leaderboard}
+            onPredicted={() => {
+              refreshMyPredictions();
+              refreshMatchAndLeaderboard();
+            }}
+          />
+        )}
+        {tab === "chat" && <FanChat matchId={matchId} messages={messages} user={user} />}
+        {tab === "ask" && <AskMatch matchId={matchId} />}
+      </main>
+    </div>
+  );
+}
