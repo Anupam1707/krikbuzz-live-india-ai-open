@@ -11,6 +11,7 @@ import MatchInsights from "@/components/MatchInsights";
 import Predictions from "@/components/Predictions";
 import Scoreboard from "@/components/Scoreboard";
 import ScorecardTab from "@/components/ScorecardTab";
+import SplashIntro from "@/components/SplashIntro";
 import { apiFetch, clearAuth, getStoredUser } from "@/lib/api";
 import { Ball, ChatMessage, LeaderboardEntry, MatchData, Prediction, User } from "@/lib/types";
 import { MatchWsClient, WsStatus } from "@/lib/ws";
@@ -218,6 +219,9 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
 
   return (
     <div className="min-h-screen">
+      <SplashIntro />
+      {/* Tricolour Stadium Ribbon */}
+      <div className="h-[3px] w-full bg-gradient-to-r from-[#FF9933] via-white to-[#138808]" />
       {/* Top Broadcast Navbar */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#04070d]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
@@ -379,14 +383,21 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
             <div className="lg:sticky lg:top-20 space-y-4">
               {/* Crowd Pulse Bar */}
               <div className="glass-card relative flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5">
-                <span className="text-xs font-extrabold text-sky-300">Crowd Pulse</span>
+                <span className="text-xs font-extrabold text-sky-300">🇮🇳 Crowd Pulse</span>
                 <div className="flex items-center gap-1.5">
-                  {["🔥", "🏏", "💀", "👏", "😱"].map((emoji) => (
+                  {[
+                    { emoji: "🔥", title: "Aag!" },
+                    { emoji: "🏏", title: "Chhakka!" },
+                    { emoji: "💀", title: "Gilli!" },
+                    { emoji: "👏", title: "Wah!" },
+                    { emoji: "😱", title: "Arre!" },
+                  ].map(({ emoji, title }) => (
                     <button
                       key={emoji}
                       type="button"
+                      title={title}
                       onClick={() => sendReaction(emoji)}
-                      aria-label={`React with ${emoji}`}
+                      aria-label={`React ${title} ${emoji}`}
                       className="rounded-lg bg-white/5 px-2.5 py-1 text-sm hover:scale-110 hover:bg-sky-400/20 active:scale-95 transition"
                     >
                       {emoji}

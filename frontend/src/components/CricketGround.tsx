@@ -25,9 +25,9 @@ function getShotCoords(ball: Ball): { x2: number; y2: number; color: string; lab
   const x2 = cx + Math.cos(angle) * radius;
   const y2 = cy + Math.sin(angle) * radius * 0.72;
 
-  if (ball.is_wicket) return { x2: cx + 10, y2: cy - 18, color: "#f43f5e", label: "WICKET!" };
-  if (ball.runs_off_bat === 6) return { x2, y2, color: "#facc15", label: "MAXIMUM SIX!" };
-  if (ball.runs_off_bat === 4) return { x2, y2, color: "#38bdf8", label: "BOUNDARY FOUR!" };
+  if (ball.is_wicket) return { x2: cx + 10, y2: cy - 18, color: "#f43f5e", label: "GILLI UD GAYI! WICKET!" };
+  if (ball.runs_off_bat === 6) return { x2, y2, color: "#facc15", label: "CHHAKKA! MAXIMUM 6!" };
+  if (ball.runs_off_bat === 4) return { x2, y2, color: "#38bdf8", label: "CHAUKA! CRACKING 4!" };
   return { x2, y2, color: "#34d399", label: "" };
 }
 
