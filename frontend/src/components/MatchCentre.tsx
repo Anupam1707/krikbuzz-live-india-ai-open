@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ClipboardList, LogOut, MessageSquare, Radio, Sparkles, Trophy, User as UserIcon } from "lucide-react";
+import { ClipboardList, LogOut, MessageSquare, Radio, Sparkles, Trophy, User as UserIcon, Volume2, VolumeX } from "lucide-react";
 import AskMatch from "@/components/AskMatch";
 import BallFeed from "@/components/BallFeed";
 import CricketGround from "@/components/CricketGround";
@@ -13,6 +13,7 @@ import Scoreboard from "@/components/Scoreboard";
 import ScorecardTab from "@/components/ScorecardTab";
 import SplashIntro from "@/components/SplashIntro";
 import { apiFetch, clearAuth, getStoredUser } from "@/lib/api";
+import { playBatKnock, playBoundaryCheer, playWicketRattle } from "@/lib/sound";
 import { Ball, ChatMessage, LeaderboardEntry, MatchData, Prediction, User } from "@/lib/types";
 import { MatchWsClient, WsStatus } from "@/lib/ws";
 
@@ -34,11 +35,14 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [wicketAlerts, setWicketAlerts] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
   const [floatingReactions, setFloatingReactions] = useState<{ id: string; emoji: string }[]>([]);
 
   const wsRef = useRef<MatchWsClient | null>(null);
   const wicketAlertsRef = useRef(false);
   wicketAlertsRef.current = wicketAlerts;
+  const soundOnRef = useRef(false);
+  soundOnRef.current = soundOn;
 
   const refreshMatchAndLeaderboard = useCallback(async () => {
     try {
@@ -103,6 +107,12 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
                 }
                 return [...prev, ball];
               });
+              if (soundOnRef.current) {
+                if (ball.is_wicket) playWicketRattle();
+                else if (ball.runs_off_bat === 6) playBoundaryCheer(true);
+                else if (ball.runs_off_bat === 4) playBoundaryCheer(false);
+                else playBatKnock();
+              }
               if (ball.is_wicket && wicketAlertsRef.current && "Notification" in window && Notification.permission === "granted") {
                 new Notification("WICKET!", {
                   body: `${ball.bowler} gets ${ball.batter} (${ball.wicket_kind || "out"})!`,
@@ -260,6 +270,20 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
           )}
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setSoundOn((v) => !v);
+                if (!soundOn) playBatKnock();
+              }}
+              aria-label={soundOn ? "Mute stadium sound" : "Enable stadium sound"}
+              className={`brutal-btn inline-flex items-center gap-1 px-2.5 py-1.5 font-mono text-xs font-bold uppercase ${
+                soundOn ? "bg-[#008751] text-white" : "bg-[#EAEAE2] text-[#111111]"
+              }`}
+            >
+              {soundOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+              <span className="hidden sm:inline">{soundOn ? "SFX On" : "SFX"}</span>
+            </button>
             <button
               type="button"
               onClick={() => {

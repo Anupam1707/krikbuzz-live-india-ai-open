@@ -103,6 +103,45 @@ export default function MatchInsights({ match }: { match: MatchData }) {
               </div>
             ))}
           </div>
+
+          {/* Cumulative Run Worm SVG */}
+          {overs.length >= 2 && (
+            <div className="mt-3 border-t-2 border-[#111111] pt-3">
+              <div className="mb-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-[#111111]">
+                Cumulative Run Worm
+              </div>
+              <svg viewBox="0 0 300 64" className="w-full h-14 bg-[#F4F4F0] border-2 border-[#111111]">
+                {(() => {
+                  let cum = 0;
+                  const pts = overs.map((o, idx) => {
+                    cum += o.runs;
+                    return { x: 15 + (idx / Math.max(1, overs.length - 1)) * 270, cum, w: o.wickets };
+                  });
+                  const maxCum = Math.max(10, pts[pts.length - 1].cum);
+                  const poly = pts.map((p) => `${p.x},${56 - (p.cum / maxCum) * 44}`).join(" ");
+                  return (
+                    <>
+                      <polyline fill="none" stroke="#111111" strokeWidth="2.5" points={poly} />
+                      {pts.map((p, i) => {
+                        const y = 56 - (p.cum / maxCum) * 44;
+                        return (
+                          <circle
+                            key={i}
+                            cx={p.x}
+                            cy={y}
+                            r={p.w > 0 ? 4.5 : 3}
+                            fill={p.w > 0 ? "#FF3300" : "#008751"}
+                            stroke="#111111"
+                            strokeWidth="1.2"
+                          />
+                        );
+                      })}
+                    </>
+                  );
+                })()}
+              </svg>
+            </div>
+          )}
         </div>
       )}
     </section>

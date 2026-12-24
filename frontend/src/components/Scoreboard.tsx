@@ -1,6 +1,7 @@
 "use client";
 
-import { Bell, BellOff, Radio, WifiOff } from "lucide-react";
+import { useState } from "react";
+import { Bell, BellOff, Check, Copy, Radio, WifiOff } from "lucide-react";
 import { Ball, MatchData } from "@/lib/types";
 import { WsStatus } from "@/lib/ws";
 
@@ -21,9 +22,21 @@ export default function Scoreboard({
 }: ScoreboardProps) {
   const sb = match.scoreboard;
   const recentBalls = balls.slice(-8);
+  const [copied, setCopied] = useState(false);
   const strikerStats = sb.batters.find((b) => b.name === sb.current_batter);
   const nonStrikerStats = sb.batters.find((b) => b.name === sb.current_non_striker);
   const bowlerStats = sb.bowlers.find((b) => b.name === sb.current_bowler);
+
+  function copyBroadsheetScore() {
+    const top = sb.batters[0];
+    const text = `${sb.batting_team} ${sb.runs}/${sb.wickets} (${sb.overs} ov) · CRR ${sb.run_rate.toFixed(2)}${
+      top ? ` · Top: ${top.name} ${top.runs}(${top.balls})` : ""
+    } — Krikbuzz Live`;
+    navigator.clipboard?.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    });
+  }
 
   const statusBadge = {
     live: { label: "LIVE", cls: "bg-[#008751] text-white" },
@@ -45,6 +58,15 @@ export default function Scoreboard({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={copyBroadsheetScore}
+            aria-label="Copy live score"
+            className="brutal-btn inline-flex items-center gap-1 bg-[#F4F4F0] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-[#111111]"
+          >
+            {copied ? <Check className="h-3 w-3 text-[#008751]" /> : <Copy className="h-3 w-3" />}
+            <span className="hidden sm:inline">{copied ? "Copied" : "Share"}</span>
+          </button>
           <button
             type="button"
             onClick={onToggleWicketAlerts}
