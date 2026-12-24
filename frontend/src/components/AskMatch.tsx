@@ -79,13 +79,13 @@ export default function AskMatch({ matchId }: AskMatchProps) {
   }
 
   return (
-    <div className="glass-card rounded-xl p-4">
-      <div className="flex items-center gap-2 text-sm font-extrabold text-white">
-        <Sparkles className="h-4 w-4 text-amber-400" />
+    <div className="brutal-card p-4">
+      <div className="flex items-center gap-2 font-display text-sm font-extrabold uppercase text-[#111111]">
+        <Sparkles className="h-4 w-4 text-[#FF3300]" />
         <span>Ask the Match (Grounded AI)</span>
       </div>
-      <p className="mt-1 text-xs text-slate-400">
-        Answers strictly from stored match data — never invents stats.
+      <p className="mt-1 font-mono text-[11px] text-[#555555]">
+        Answers strictly from stored match data — zero invented stats.
       </p>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
@@ -97,7 +97,7 @@ export default function AskMatch({ matchId }: AskMatchProps) {
               setQuestion(p);
               submitQuestion(p);
             }}
-            className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-slate-200 hover:border-sky-400/60 transition"
+            className="border-2 border-[#111111] bg-[#EAEAE2] px-2.5 py-1 font-mono text-[11px] font-bold text-[#111111] hover:bg-[#FFCC00] transition"
           >
             {p}
           </button>
@@ -111,29 +111,29 @@ export default function AskMatch({ matchId }: AskMatchProps) {
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask about batters, bowlers, or score..."
           aria-label="Ask the match question"
-          className="flex-1 rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+          className="flex-1 border-2 border-[#111111] bg-[#F4F4F0] px-3 py-2 text-sm text-[#111111] placeholder:text-[#777777] focus:bg-white focus:outline-none"
         />
         <button
           type="button"
           onClick={handleVoice}
           aria-label="Voice question"
-          className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-sky-300 hover:border-sky-400 transition"
+          className="brutal-btn inline-flex items-center justify-center bg-[#EAEAE2] px-3 py-2 text-[#111111]"
         >
-          {listening ? <MicOff className="h-4 w-4 text-rose-400" /> : <Mic className="h-4 w-4" />}
+          {listening ? <MicOff className="h-4 w-4 text-[#FF3300]" /> : <Mic className="h-4 w-4" />}
         </button>
         <button
           type="submit"
           disabled={loading || !question.trim()}
-          className="rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 px-4 py-2 text-sm font-bold text-slate-950 hover:opacity-90 disabled:opacity-50 transition"
+          className="brutal-btn bg-[#111111] px-4 py-2 font-mono text-xs font-bold uppercase text-white disabled:opacity-50"
         >
           {loading ? "..." : "Ask"}
         </button>
       </form>
 
-      {error && <p role="alert" className="mt-2 text-xs text-rose-400">{error}</p>}
+      {error && <p role="alert" className="mt-2 font-mono text-xs font-bold text-[#FF3300]">{error}</p>}
 
       {answer && (
-        <div className="mt-3 rounded-xl border border-sky-400/30 bg-sky-950/30 p-3 text-sm leading-relaxed text-slate-100">
+        <div className="font-editorial mt-3 border-2 border-[#111111] bg-[#FFCC00]/30 p-3 text-base italic leading-snug text-[#111111]">
           {answer}
         </div>
       )}

@@ -13,57 +13,55 @@ export default function MatchInsights({ match }: { match: MatchData }) {
   const pressure = sb.pressure_index ?? 0;
 
   return (
-    <section aria-label="Live Match Insights" className="glass-card rounded-2xl p-4 space-y-3.5">
-      {/* Win Probability Meter */}
+    <section aria-label="Live Match Insights" className="brutal-card p-4 space-y-4">
+      {/* Brutalist Win Probability */}
       <div>
-        <div className="flex items-center justify-between text-xs font-extrabold">
-          <span className="text-sky-400">
-            {match.team_a} <span className="font-mono">{probA.toFixed(0)}%</span>
+        <div className="flex items-center justify-between font-mono text-xs font-bold uppercase">
+          <span className="text-[#008751]">
+            {match.team_a} {probA.toFixed(0)}%
           </span>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-            Win Probability
-          </span>
-          <span className="text-amber-400">
-            <span className="font-mono">{probB.toFixed(0)}%</span> {match.team_b}
+          <span className="text-[10px] tracking-widest text-[#555555]">Win Probability</span>
+          <span className="text-[#FF3300]">
+            {probB.toFixed(0)}% {match.team_b}
           </span>
         </div>
         <div
-          className="mt-1.5 flex h-2 w-full overflow-hidden rounded-full bg-amber-400/30"
+          className="mt-1.5 flex h-3 w-full border-2 border-[#111111] bg-[#FF3300]"
           role="progressbar"
           aria-valuenow={Math.round(probA)}
           aria-valuemin={0}
           aria-valuemax={100}
         >
           <div
-            className="h-full bg-gradient-to-r from-blue-500 to-sky-400 transition-all duration-500"
+            className="h-full border-r-2 border-[#111111] bg-[#008751] transition-all duration-500"
             style={{ width: `${probA}%` }}
           />
         </div>
       </div>
 
-      {/* Telemetry Pills */}
-      <div className="grid grid-cols-3 gap-2 text-center text-xs">
-        <div className="rounded-xl border border-white/10 bg-white/[0.03] px-2 py-2">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Partnership</div>
-          <div className="mt-0.5 font-mono font-bold text-white tabular-nums">
+      {/* Telemetry Ledger */}
+      <div className="grid grid-cols-3 gap-2.5 text-center text-xs">
+        <div className="border-2 border-[#111111] bg-[#F4F4F0] px-2 py-2">
+          <div className="font-mono text-[10px] font-bold uppercase text-[#555555]">Partnership</div>
+          <div className="mt-0.5 font-mono font-bold text-[#111111] tabular-nums">
             {sb.partnership ? `${sb.partnership.runs} (${sb.partnership.balls})` : "0 (0)"}
           </div>
         </div>
-        <div className="rounded-xl border border-white/10 bg-white/[0.03] px-2 py-2">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-            {sb.target ? `Target ${sb.target}` : "Scoring Pace"}
+        <div className="border-2 border-[#111111] bg-[#F4F4F0] px-2 py-2">
+          <div className="font-mono text-[10px] font-bold uppercase text-[#555555]">
+            {sb.target ? `Target ${sb.target}` : "Pace"}
           </div>
-          <div className="mt-0.5 font-mono font-bold text-sky-300 tabular-nums">
+          <div className="mt-0.5 font-mono font-bold text-[#008751] tabular-nums">
             {sb.target ? `RRR ${sb.required_run_rate?.toFixed(2)}` : `${sb.run_rate.toFixed(2)} RPO`}
           </div>
         </div>
-        <div className="rounded-xl border border-white/10 bg-white/[0.03] px-2 py-2">
-          <div className="flex items-center justify-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-            <Flame className="h-3 w-3 text-amber-400" /> Pressure
+        <div className="border-2 border-[#111111] bg-[#F4F4F0] px-2 py-2">
+          <div className="flex items-center justify-center gap-1 font-mono text-[10px] font-bold uppercase text-[#555555]">
+            <Flame className="h-3 w-3 text-[#FF3300]" /> Pressure
           </div>
           <div
             className={`mt-0.5 font-mono font-bold tabular-nums ${
-              pressure >= 65 ? "text-rose-400" : pressure >= 40 ? "text-amber-300" : "text-emerald-400"
+              pressure >= 65 ? "text-[#FF3300]" : "text-[#111111]"
             }`}
           >
             {pressure}/100
@@ -71,37 +69,39 @@ export default function MatchInsights({ match }: { match: MatchData }) {
         </div>
       </div>
 
-      {/* Manhattan Chart */}
+      {/* Brutalist Manhattan Wave */}
       {overs.length > 0 && (
         <div>
-          <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-            <Activity className="h-3 w-3 text-sky-400" />
-            <span>Manhattan · Runs Per Over</span>
+          <div className="mb-2 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-[#111111]">
+            <Activity className="h-3.5 w-3.5 text-[#FF3300]" />
+            <span>Manhattan Ledger · Runs / Over</span>
           </div>
-          <div className="flex items-end gap-2 h-16 pt-2">
+          <div className="flex items-end gap-2 h-16 border-b-2 border-[#111111] pt-2 px-1">
             {overs.map((o) => {
-              const heightPct = Math.max(14, Math.round((o.runs / maxRuns) * 100));
+              const heightPct = Math.max(15, Math.round((o.runs / maxRuns) * 100));
               return (
                 <div key={o.over} className="flex flex-1 flex-col items-center gap-1 h-full justify-end">
-                  <span className="text-[10px] font-mono text-slate-200 leading-none">
+                  <span className="text-[10px] font-mono font-bold text-[#111111] leading-none">
                     {o.runs}
-                    {o.wickets > 0 ? <span className="text-rose-400">·{o.wickets}W</span> : ""}
+                    {o.wickets > 0 ? <span className="text-[#FF3300]">·{o.wickets}W</span> : ""}
                   </span>
                   <div
-                    className={`w-full max-w-[2.25rem] rounded-t-md transition-all duration-500 ${
-                      o.wickets > 0
-                        ? "bg-gradient-to-t from-rose-600 to-rose-400"
-                        : o.runs >= 11
-                        ? "bg-gradient-to-t from-amber-500 to-yellow-300"
-                        : "bg-gradient-to-t from-blue-600 to-sky-400"
+                    className={`w-full max-w-[2.25rem] border-x-2 border-t-2 border-[#111111] transition-all duration-500 ${
+                      o.wickets > 0 ? "bg-[#FF3300]" : o.runs >= 11 ? "bg-[#FFCC00]" : "bg-[#008751]"
                     }`}
                     style={{ height: `${heightPct}%` }}
                     title={`Over ${o.over}: ${o.runs} runs, ${o.wickets} wicket(s)`}
                   />
-                  <span className="text-[10px] font-mono text-slate-400 leading-none">Ov {o.over}</span>
                 </div>
               );
             })}
+          </div>
+          <div className="mt-1 flex gap-2 px-1">
+            {overs.map((o) => (
+              <div key={o.over} className="flex-1 text-center font-mono text-[10px] font-bold text-[#555555]">
+                OV{o.over}
+              </div>
+            ))}
           </div>
         </div>
       )}

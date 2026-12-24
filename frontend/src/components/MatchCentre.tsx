@@ -222,11 +222,11 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
       <SplashIntro />
       {/* Tricolour Stadium Ribbon */}
       <div className="h-[3px] w-full bg-gradient-to-r from-[#FF9933] via-white to-[#138808]" />
-      {/* Top Broadcast Navbar */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#04070d]/90 backdrop-blur-xl">
+      {/* Top Broadside Navbar */}
+      <header className="sticky top-0 z-30 border-b-2 border-[#111111] bg-[#F4F4F0]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            <span className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 text-slate-950 shadow-lg shadow-sky-500/20">
+            <span className="inline-flex h-9 w-9 items-center justify-center border-2 border-[#111111] bg-[#FF3300] text-white shadow-[3px_3px_0px_#111111]">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2">
                 <circle cx="12" cy="12" r="9" />
                 <path d="M8.5 5.5c2.5 4 2.5 9 0 13" strokeDasharray="2 2" />
@@ -234,31 +234,28 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
               </svg>
             </span>
             <div className="leading-none">
-              <div className="text-base sm:text-lg font-black tracking-tight text-white">
-                Krikbuzz <span className="text-sky-400">Live</span>
+              <div className="font-display text-lg font-extrabold uppercase tracking-tight text-[#111111]">
+                Krikbuzz <span className="bg-[#111111] px-1.5 text-[#FFCC00]">Live</span>
               </div>
-              <div className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400">
-                AI Match Centre
+              <div className="mt-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-[#555555]">
+                The Raw Pavilion
               </div>
             </div>
           </Link>
 
-          {/* Center Live Match & AI Telemetry Ticker */}
+          {/* Center Broadside Marquee Ticker */}
           {match && (
-            <div className="hidden md:flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-bold text-white">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                {match.team_a} vs {match.team_b}
+            <div className="hidden md:flex items-center gap-3 border-2 border-[#111111] bg-white px-4 py-1.5 font-mono text-xs shadow-[3px_3px_0px_#111111]">
+              <span className="inline-flex items-center gap-1.5 font-bold text-[#111111]">
+                <span className="h-2 w-2 bg-[#FF3300] animate-ping" />
+                {match.team_a} v {match.team_b}
               </span>
-              <span className="text-white/20">|</span>
-              <span className="font-mono font-bold text-sky-300 tabular-nums">
+              <span className="text-[#D3D3C9]">|</span>
+              <span className="font-bold text-[#008751] tabular-nums">
                 {match.scoreboard.batting_team} {match.scoreboard.runs}/{match.scoreboard.wickets} ({match.scoreboard.overs})
               </span>
-              <span className="text-white/20">|</span>
-              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-300">
-                <Sparkles className="h-3 w-3" />
-                Ball #{match.scoreboard.last_seq}
-              </span>
+              <span className="text-[#D3D3C9]">|</span>
+              <span className="font-bold text-[#FF3300]">BALL #{match.scoreboard.last_seq}</span>
             </div>
           )}
 
@@ -269,7 +266,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
                 setRightTab("ask");
                 setMobileTab("ask");
               }}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1.5 text-xs font-bold text-sky-300 hover:bg-sky-400/20 transition"
+              className="brutal-btn hidden sm:inline-flex items-center gap-1.5 bg-[#FFCC00] px-3 py-1.5 font-mono text-xs font-bold uppercase text-[#111111]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Ask AI
@@ -277,26 +274,26 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
 
             {user ? (
               <div className="flex items-center gap-2">
-                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200">
-                  <UserIcon className="h-3.5 w-3.5 text-sky-400" />
+                <span className="hidden sm:inline-flex items-center gap-1.5 border-2 border-[#111111] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#111111]">
+                  <UserIcon className="h-3.5 w-3.5 text-[#008751]" />
                   {user.name}
                 </span>
                 <button
                   type="button"
                   onClick={handleLogout}
                   aria-label="Sign out"
-                  className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1.5 text-xs text-slate-300 hover:border-sky-400 hover:text-white transition"
+                  className="brutal-btn inline-flex items-center gap-1 bg-[#EAEAE2] px-3 py-1.5 font-mono text-xs font-bold uppercase text-[#111111]"
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  <span>Sign out</span>
+                  <span>Out</span>
                 </button>
               </div>
             ) : (
               <Link
                 href="/auth"
-                className="rounded-full bg-gradient-to-r from-sky-400 to-blue-500 px-4 py-1.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-sky-500/25 hover:opacity-90 transition"
+                className="brutal-btn bg-[#111111] px-4 py-1.5 font-mono text-xs font-bold uppercase text-white"
               >
-                Sign in / Join
+                Sign in
               </Link>
             )}
           </div>
@@ -332,42 +329,42 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
 
             {/* Admin Match Director */}
             {user?.role === "admin" && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-950/30 px-3.5 py-2.5 text-xs">
-                <span className="font-bold text-amber-300">Admin Match Director</span>
+              <div className="brutal-card flex flex-wrap items-center justify-between gap-2 bg-[#FFCC00] px-3.5 py-2.5 text-xs">
+                <span className="font-mono font-bold uppercase text-[#111111]">Admin Director</span>
                 <div className="flex flex-wrap gap-1.5">
-                  <button type="button" onClick={() => adminSimulate({ runs_off_bat: 6 })} className="rounded-lg bg-yellow-400 px-2.5 py-1 font-bold text-black hover:bg-yellow-300">
-                    +6 Six
+                  <button type="button" onClick={() => adminSimulate({ runs_off_bat: 6 })} className="brutal-btn bg-white px-2.5 py-1 font-mono font-bold text-[#111111]">
+                    +6 SIX
                   </button>
-                  <button type="button" onClick={() => adminSimulate({ runs_off_bat: 4 })} className="rounded-lg bg-sky-400 px-2.5 py-1 font-bold text-black hover:bg-sky-300">
-                    +4 Four
+                  <button type="button" onClick={() => adminSimulate({ runs_off_bat: 4 })} className="brutal-btn bg-[#008751] px-2.5 py-1 font-mono font-bold text-white">
+                    +4 FOUR
                   </button>
-                  <button type="button" onClick={() => adminSimulate({ is_wicket: true })} className="rounded-lg bg-rose-600 px-2.5 py-1 font-bold text-white hover:bg-rose-500">
-                    Wicket!
+                  <button type="button" onClick={() => adminSimulate({ is_wicket: true })} className="brutal-btn bg-[#FF3300] px-2.5 py-1 font-mono font-bold text-white">
+                    WICKET!
                   </button>
-                  <button type="button" onClick={() => adminSimulate({ extra_type: "wide" })} className="rounded-lg bg-amber-500 px-2.5 py-1 font-bold text-black hover:bg-amber-400">
-                    Wide
+                  <button type="button" onClick={() => adminSimulate({ extra_type: "wide" })} className="brutal-btn bg-[#EAEAE2] px-2.5 py-1 font-mono font-bold text-[#111111]">
+                    WIDE
                   </button>
                 </div>
               </div>
             )}
 
-            {/* Desktop Left Column Tabs: Live Feed / Full Scorecard */}
+            {/* Desktop Left Column Tabs */}
             <div className="hidden lg:block space-y-3">
-              <div className="glass-card flex gap-1.5 rounded-xl p-1">
+              <div className="brutal-card flex gap-1.5 p-1.5">
                 <button
                   type="button"
                   onClick={() => setLeftTab("feed")}
-                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
-                    leftTab === "feed" ? "bg-sky-400 text-slate-950 shadow" : "text-slate-300 hover:text-white"
+                  className={`flex flex-1 items-center justify-center gap-1.5 border-2 border-[#111111] py-2 font-mono text-xs font-bold uppercase transition ${
+                    leftTab === "feed" ? "bg-[#FFCC00] text-[#111111]" : "bg-[#F4F4F0] text-[#111111] hover:bg-[#EAEAE2]"
                   }`}
                 >
-                  <Radio className="h-3.5 w-3.5" /> Ball-by-Ball Commentary
+                  <Radio className="h-3.5 w-3.5" /> Ball-by-Ball Ledger
                 </button>
                 <button
                   type="button"
                   onClick={() => setLeftTab("scorecard")}
-                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
-                    leftTab === "scorecard" ? "bg-sky-400 text-slate-950 shadow" : "text-slate-300 hover:text-white"
+                  className={`flex flex-1 items-center justify-center gap-1.5 border-2 border-[#111111] py-2 font-mono text-xs font-bold uppercase transition ${
+                    leftTab === "scorecard" ? "bg-[#FFCC00] text-[#111111]" : "bg-[#F4F4F0] text-[#111111] hover:bg-[#EAEAE2]"
                   }`}
                 >
                   <ClipboardList className="h-3.5 w-3.5" /> Full Scorecard
@@ -378,12 +375,12 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
             </div>
           </div>
 
-          {/* RIGHT / INTERACTIVE FAN ARENA (5 cols, sticky on desktop) */}
+          {/* RIGHT / INTERACTIVE FAN ARENA */}
           <div className="space-y-4 lg:col-span-5">
             <div className="lg:sticky lg:top-20 space-y-4">
               {/* Crowd Pulse Bar */}
-              <div className="glass-card relative flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5">
-                <span className="text-xs font-extrabold text-sky-300">🇮🇳 Crowd Pulse</span>
+              <div className="brutal-card relative flex items-center justify-between gap-2 px-3.5 py-2.5">
+                <span className="font-mono text-xs font-bold uppercase text-[#111111]">🇮🇳 Crowd Pulse</span>
                 <div className="flex items-center gap-1.5">
                   {[
                     { emoji: "🔥", title: "Aag!" },
@@ -398,7 +395,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
                       title={title}
                       onClick={() => sendReaction(emoji)}
                       aria-label={`React ${title} ${emoji}`}
-                      className="rounded-lg bg-white/5 px-2.5 py-1 text-sm hover:scale-110 hover:bg-sky-400/20 active:scale-95 transition"
+                      className="brutal-btn bg-[#F4F4F0] px-2.5 py-1 text-sm"
                     >
                       {emoji}
                     </button>
@@ -407,7 +404,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
                 {floatingReactions.length > 0 && (
                   <div className="pointer-events-none absolute -top-6 right-3 flex gap-1.5">
                     {floatingReactions.map((r) => (
-                      <span key={r.id} className="animate-bounce text-lg drop-shadow">
+                      <span key={r.id} className="animate-bounce text-lg">
                         {r.emoji}
                       </span>
                     ))}
@@ -416,7 +413,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
               </div>
 
               {/* Mobile-only 5-tab bar */}
-              <nav aria-label="Match sections" className="glass-card grid grid-cols-5 gap-1 rounded-xl p-1 lg:hidden">
+              <nav aria-label="Match sections" className="brutal-card grid grid-cols-5 gap-1 p-1 lg:hidden">
                 {[
                   { id: "feed" as MobileTab, label: "Live", icon: Radio },
                   { id: "scorecard" as MobileTab, label: "Card", icon: ClipboardList },
@@ -429,11 +426,11 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
                     type="button"
                     onClick={() => setMobileTab(id)}
                     aria-pressed={mobileTab === id}
-                    className={`flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-bold transition ${
-                      mobileTab === id ? "bg-sky-400 text-slate-950 shadow" : "text-slate-300 hover:text-white"
+                    className={`flex items-center justify-center gap-1 border-2 border-[#111111] py-2 font-mono text-[10px] font-bold uppercase ${
+                      mobileTab === id ? "bg-[#FFCC00] text-[#111111]" : "bg-[#F4F4F0] text-[#111111]"
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" />
+                    <Icon className="h-3 w-3" />
                     <span>{label}</span>
                   </button>
                 ))}
@@ -463,7 +460,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
 
               {/* Desktop Right Column Fan Arena Tabs */}
               <div className="hidden lg:block space-y-3">
-                <div className="glass-card grid grid-cols-3 gap-1 rounded-xl p-1">
+                <div className="brutal-card grid grid-cols-3 gap-1.5 p-1.5">
                   {[
                     { id: "predict" as DesktopRightTab, label: "Predict & Rank", icon: Trophy },
                     { id: "chat" as DesktopRightTab, label: "Fan Chat", icon: MessageSquare },
@@ -473,8 +470,8 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
                       key={id}
                       type="button"
                       onClick={() => setRightTab(id)}
-                      className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
-                        rightTab === id ? "bg-sky-400 text-slate-950 shadow" : "text-slate-300 hover:text-white"
+                      className={`flex items-center justify-center gap-1.5 border-2 border-[#111111] py-2 font-mono text-xs font-bold uppercase transition ${
+                        rightTab === id ? "bg-[#FFCC00] text-[#111111]" : "bg-[#F4F4F0] text-[#111111] hover:bg-[#EAEAE2]"
                       }`}
                     >
                       <Icon className="h-3.5 w-3.5" />

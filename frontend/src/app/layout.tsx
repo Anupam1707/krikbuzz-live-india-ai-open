@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Instrument_Serif, Plus_Jakarta_Sans, Space_Mono, Syne } from "next/font/google";
 import "./globals.css";
+
+const syne = Syne({
+  subsets: ["latin"],
+  variable: "--font-syne",
+  weight: ["700", "800"],
+});
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -8,28 +14,35 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700", "800"],
 });
 
-const jetbrains = JetBrains_Mono({
+const spaceMono = Space_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
-  weight: ["500", "700"],
+  weight: ["400", "700"],
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  variable: "--font-serif",
+  weight: ["400"],
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
-  title: "Krikbuzz Live — Real-Time AI Cricket Match Centre",
+  title: "Krikbuzz Live — The Raw Pavilion | AI Cricket Match Centre",
   description: "Ball-by-ball live cricket scores, AI commentary, predictions, fan chat, and Q&A.",
   manifest: "/manifest.json",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#04070d",
+  themeColor: "#F4F4F0",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${jetbrains.variable}`}>
-      <body className="min-h-screen bg-[#04070d] font-sans text-slate-100 antialiased selection:bg-sky-400 selection:text-black">
+    <html lang="en" className={`${syne.variable} ${jakarta.variable} ${spaceMono.variable} ${instrumentSerif.variable}`}>
+      <body className="min-h-screen bg-[#F4F4F0] font-sans text-[#111111] antialiased selection:bg-[#FFCC00] selection:text-[#111111]">
         {children}
         <script
           dangerouslySetInnerHTML={{

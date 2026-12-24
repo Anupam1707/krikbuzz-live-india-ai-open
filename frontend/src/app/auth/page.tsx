@@ -37,21 +37,21 @@ export default function AuthPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
-      <div className="rounded-2xl border border-emerald-800/60 bg-pitch-900/70 p-6 shadow-2xl">
-        <Link href="/" className="text-sm font-bold text-emerald-400 hover:underline">
+      <div className="brutal-card p-6">
+        <Link href="/" className="font-mono text-xs font-bold uppercase text-[#FF3300] hover:underline">
           ← Back to Live Match
         </Link>
-        <h1 className="mt-3 text-2xl font-extrabold text-white">
-          {mode === "login" ? "Sign in to Krikbuzz Live" : "Create a Fan Account"}
+        <h1 className="font-display mt-3 text-2xl font-extrabold uppercase text-[#111111]">
+          {mode === "login" ? "Sign in to Pavilion" : "Join the Pavilion"}
         </h1>
-        <p className="mt-1 text-xs text-emerald-300/70">
+        <p className="mt-1 font-mono text-xs text-[#555555]">
           Predict overs, climb the leaderboard, and join live fan chat.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-3">
           {mode === "signup" && (
             <div>
-              <label htmlFor="name" className="block text-xs font-medium text-emerald-200">
+              <label htmlFor="name" className="block font-mono text-xs font-bold uppercase text-[#111111]">
                 Name
               </label>
               <input
@@ -60,13 +60,13 @@ export default function AuthPage() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-emerald-800 bg-pitch-950 px-3 py-2 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                className="mt-1 w-full border-2 border-[#111111] bg-[#F4F4F0] px-3 py-2 text-sm text-[#111111] focus:bg-white focus:outline-none"
               />
             </div>
           )}
 
           <div>
-            <label htmlFor="email" className="block text-xs font-medium text-emerald-200">
+            <label htmlFor="email" className="block font-mono text-xs font-bold uppercase text-[#111111]">
               Email
             </label>
             <input
@@ -75,12 +75,12 @@ export default function AuthPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-emerald-800 bg-pitch-950 px-3 py-2 text-sm text-white focus:border-emerald-400 focus:outline-none"
+              className="mt-1 w-full border-2 border-[#111111] bg-[#F4F4F0] px-3 py-2 text-sm text-[#111111] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-xs font-medium text-emerald-200">
+            <label htmlFor="password" className="block font-mono text-xs font-bold uppercase text-[#111111]">
               Password
             </label>
             <input
@@ -90,12 +90,12 @@ export default function AuthPage() {
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-emerald-800 bg-pitch-950 px-3 py-2 text-sm text-white focus:border-emerald-400 focus:outline-none"
+              className="mt-1 w-full border-2 border-[#111111] bg-[#F4F4F0] px-3 py-2 text-sm text-[#111111] focus:bg-white focus:outline-none"
             />
           </div>
 
           {error && (
-            <p role="alert" className="rounded-lg bg-rose-950/70 px-3 py-2 text-xs text-rose-300">
+            <p role="alert" className="border-2 border-[#111111] bg-[#FF3300] px-3 py-2 font-mono text-xs font-bold text-white">
               {error}
             </p>
           )}
@@ -103,13 +103,13 @@ export default function AuthPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-emerald-500 py-2.5 text-sm font-bold text-black hover:bg-emerald-400 disabled:opacity-50"
+            className="brutal-btn w-full bg-[#FFCC00] py-2.5 font-mono text-xs font-bold uppercase text-[#111111] disabled:opacity-50"
           >
             {loading ? "Please wait..." : mode === "login" ? "Sign in" : "Sign up"}
           </button>
         </form>
 
-        <div className="mt-4 flex items-center justify-between text-xs text-emerald-300/80">
+        <div className="mt-4 flex items-center justify-between text-xs text-[#555555]">
           <button
             type="button"
             onClick={() => {
@@ -117,7 +117,7 @@ export default function AuthPage() {
               setEmail("fan@krikbuzz.live");
               setPassword("FanPass123!");
             }}
-            className="rounded-lg border border-emerald-700/60 bg-emerald-950/50 px-2.5 py-1 font-semibold text-emerald-300 hover:border-emerald-400"
+            className="brutal-btn bg-[#EAEAE2] px-2.5 py-1 font-mono text-[11px] font-bold uppercase text-[#111111]"
           >
             Fill Demo Fan
           </button>
@@ -125,14 +125,14 @@ export default function AuthPage() {
             {mode === "login" ? (
               <>
                 New here?{" "}
-                <button type="button" onClick={() => setMode("signup")} className="font-bold text-emerald-400 underline">
+                <button type="button" onClick={() => setMode("signup")} className="font-bold text-[#FF3300] underline">
                   Create account
                 </button>
               </>
             ) : (
               <>
                 Already have an account?{" "}
-                <button type="button" onClick={() => setMode("login")} className="font-bold text-emerald-400 underline">
+                <button type="button" onClick={() => setMode("login")} className="font-bold text-[#FF3300] underline">
                   Sign in
                 </button>
               </>
