@@ -53,9 +53,10 @@ class Settings(BaseSettings):
         raw = self.DATABASE_URL
         if "sslmode=require" in raw or "supabase.co" in raw or "supabase.com" in raw:
             args["ssl"] = "require"
-        if "pgbouncer=true" in raw or ":6543" in raw:
-            # Required for Supabase Transaction Pooler (PgBouncer) with asyncpg
+        if "pgbouncer=true" in raw or ":6543" in raw or "pooler.supabase" in raw or "supabase" in raw:
+            # Required for Supabase PgBouncer / Supavisor with SQLAlchemy + asyncpg
             args["statement_cache_size"] = 0
+            args["prepared_statement_cache_size"] = 0
         return args
 
 
