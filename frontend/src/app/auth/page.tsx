@@ -109,22 +109,35 @@ export default function AuthPage() {
           </button>
         </form>
 
-        <div className="mt-4 text-center text-xs text-emerald-300/80">
-          {mode === "login" ? (
-            <>
-              New here?{" "}
-              <button type="button" onClick={() => setMode("signup")} className="font-bold text-emerald-400 underline">
-                Create account
-              </button>
-            </>
-          ) : (
-            <>
-              Already have an account?{" "}
-              <button type="button" onClick={() => setMode("login")} className="font-bold text-emerald-400 underline">
-                Sign in
-              </button>
-            </>
-          )}
+        <div className="mt-4 flex items-center justify-between text-xs text-emerald-300/80">
+          <button
+            type="button"
+            onClick={() => {
+              setMode("login");
+              setEmail("fan@krikbuzz.live");
+              setPassword("FanPass123!");
+            }}
+            className="rounded-lg border border-emerald-700/60 bg-emerald-950/50 px-2.5 py-1 font-semibold text-emerald-300 hover:border-emerald-400"
+          >
+            Fill Demo Fan
+          </button>
+          <div>
+            {mode === "login" ? (
+              <>
+                New here?{" "}
+                <button type="button" onClick={() => setMode("signup")} className="font-bold text-emerald-400 underline">
+                  Create account
+                </button>
+              </>
+            ) : (
+              <>
+                Already have an account?{" "}
+                <button type="button" onClick={() => setMode("login")} className="font-bold text-emerald-400 underline">
+                  Sign in
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </main>
