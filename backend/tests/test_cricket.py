@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+import pytest
 from app.cricket_engine import compute_run_rate, compute_scoreboard, format_overs
 from app.predictions import is_over_locked, runs_to_bucket, score_prediction
 
@@ -48,6 +49,10 @@ def test_scoreboard_ignores_wides_noballs_in_overs():
     assert sb["run_rate"] == 24.0
     assert sb["batters"][0]["runs"] == 6
     assert sb["batters"][0]["balls"] == 3  # wide excluded from batter balls
+    assert sb["partnership"] == {"runs": 0, "balls": 0}  # last ball was a wicket
+    assert 0 <= sb["pressure_index"] <= 100
+    assert sb["win_probability"]["IND"] + sb["win_probability"]["AUS"] == pytest.approx(100.0)
+    assert sb["over_breakdown"] == [{"over": 1, "runs": 8, "wickets": 1}]
 
 
 def test_prediction_buckets_and_scoring():

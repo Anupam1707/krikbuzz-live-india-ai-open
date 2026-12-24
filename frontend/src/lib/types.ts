@@ -41,6 +41,12 @@ export interface Scoreboard {
   current_batter: string | null;
   current_non_striker: string | null;
   current_bowler: string | null;
+  target?: number | null;
+  required_run_rate?: number;
+  partnership?: { runs: number; balls: number };
+  pressure_index?: number;
+  win_probability?: Record<string, number>;
+  over_breakdown?: { over: number; runs: number; wickets: number }[];
   batters: { name: string; runs: number; balls: number; fours: number; sixes: number; out: boolean }[];
   bowlers: { name: string; overs: string; runs: number; wickets: number }[];
 }

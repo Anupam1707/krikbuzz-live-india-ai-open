@@ -6,6 +6,7 @@ import { LogOut, MessageSquare, Radio, Sparkles, Trophy, User as UserIcon } from
 import AskMatch from "@/components/AskMatch";
 import BallFeed from "@/components/BallFeed";
 import FanChat from "@/components/FanChat";
+import MatchInsights from "@/components/MatchInsights";
 import Predictions from "@/components/Predictions";
 import Scoreboard from "@/components/Scoreboard";
 import { apiFetch, clearAuth, getStoredUser } from "@/lib/api";
@@ -26,6 +27,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [wicketAlerts, setWicketAlerts] = useState(false);
+  const [floatingReactions, setFloatingReactions] = useState<{ id: string; emoji: string }[]>([]);
 
   const wsRef = useRef<MatchWsClient | null>(null);
   const wicketAlertsRef = useRef(false);
@@ -112,6 +114,12 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
                 if (prev.some((m) => m.id === chatMsg.id)) return prev;
                 return [...prev, chatMsg];
               });
+            } else if (msg.type === "reaction") {
+              const rx = { id: String(msg.id || Math.random()), emoji: String(msg.emoji || "🔥") };
+              setFloatingReactions((prev) => [...prev.slice(-8), rx]);
+              setTimeout(() => {
+                setFloatingReactions((prev) => prev.filter((item) => item.id !== rx.id));
+              }, 2200);
             }
           },
           setWsStatus
@@ -180,6 +188,28 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
     setMyPredictions([]);
   }
 
+  async function sendReaction(emoji: string) {
+    try {
+      await apiFetch(`/api/matches/${matchId}/react`, {
+        method: "POST",
+        body: JSON.stringify({ emoji }),
+      });
+    } catch {
+      // ignore transient reaction errors
+    }
+  }
+
+  async function adminSimulate(body: Record<string, unknown>) {
+    try {
+      await apiFetch(`/api/matches/${matchId}/simulate`, {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
+    } catch {
+      // ignore
+    }
+  }
+
   return (
     <div className="mx-auto flex min-h-screen max-w-3xl flex-col px-3 pb-20 pt-3 sm:px-6">
       <header className="mb-3 flex items-center justify-between">
@@ -228,15 +258,66 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
         )}
 
         {match ? (
-          <Scoreboard
-            match={match}
-            balls={balls}
-            wsStatus={wsStatus}
-            wicketAlerts={wicketAlerts}
-            onToggleWicketAlerts={toggleWicketAlerts}
-          />
+          <>
+            <Scoreboard
+              match={match}
+              balls={balls}
+              wsStatus={wsStatus}
+              wicketAlerts={wicketAlerts}
+              onToggleWicketAlerts={toggleWicketAlerts}
+            />
+            <MatchInsights match={match} />
+          </>
         ) : (
           <div className="h-44 animate-pulse rounded-2xl bg-pitch-900/70" aria-busy="true" />
+        )}
+
+        {/* Live Crowd Pulse Reactions */}
+        <div className="relative flex items-center justify-between gap-2 rounded-xl border border-emerald-900/60 bg-pitch-900/40 px-3 py-2">
+          <span className="text-[11px] font-semibold text-emerald-300/80">Crowd Pulse</span>
+          <div className="flex items-center gap-1.5">
+            {["🔥", "🏏", "💀", "👏", "😱"].map((emoji) => (
+              <button
+                key={emoji}
+                type="button"
+                onClick={() => sendReaction(emoji)}
+                aria-label={`React with ${emoji}`}
+                className="rounded-lg bg-black/30 px-2 py-1 text-sm hover:scale-110 hover:bg-emerald-500/20 active:scale-95 transition"
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+          {floatingReactions.length > 0 && (
+            <div className="pointer-events-none absolute -top-6 right-3 flex gap-1.5">
+              {floatingReactions.map((r) => (
+                <span key={r.id} className="animate-bounce text-lg drop-shadow">
+                  {r.emoji}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Admin Match Director */}
+        {user?.role === "admin" && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-700/50 bg-amber-950/30 px-3 py-2 text-xs">
+            <span className="font-bold text-amber-300">Admin Director</span>
+            <div className="flex flex-wrap gap-1.5">
+              <button type="button" onClick={() => adminSimulate({ runs_off_bat: 6 })} className="rounded-lg bg-emerald-500 px-2.5 py-1 font-bold text-black hover:bg-emerald-400">
+                +6 Six
+              </button>
+              <button type="button" onClick={() => adminSimulate({ runs_off_bat: 4 })} className="rounded-lg bg-teal-500 px-2.5 py-1 font-bold text-black hover:bg-teal-400">
+                +4 Four
+              </button>
+              <button type="button" onClick={() => adminSimulate({ is_wicket: true })} className="rounded-lg bg-rose-600 px-2.5 py-1 font-bold text-white hover:bg-rose-500">
+                Wicket!
+              </button>
+              <button type="button" onClick={() => adminSimulate({ extra_type: "wide" })} className="rounded-lg bg-amber-500 px-2.5 py-1 font-bold text-black hover:bg-amber-400">
+                Wide
+              </button>
+            </div>
+          </div>
         )}
 
         {match?.innings_summaries && match.innings_summaries.length > 0 && (

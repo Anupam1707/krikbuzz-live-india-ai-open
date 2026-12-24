@@ -1,4 +1,7 @@
+import uuid
+from typing import Literal
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
+from pydantic import BaseModel
 from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import require_admin
@@ -7,6 +10,7 @@ from app.db import get_db
 from app.models import Ball, InningsSummary, Match, Prediction, User
 from app.schemas import BallOut, LeaderboardEntry, SimulateRequest
 from app.simulator import emit_ball
+from app.ws_hub import ws_hub
 
 router = APIRouter(prefix="/api/matches", tags=["matches"])
 
@@ -19,7 +23,7 @@ async def list_matches(db: AsyncSession = Depends(get_db)) -> dict:
     for m in matches:
         b_res = await db.execute(select(Ball).where(Ball.match_id == m.id).order_by(Ball.seq.asc()))
         balls = list(b_res.scalars().all())
-        sb = compute_scoreboard(balls, team_a=m.team_a, team_b=m.team_b)
+        sb = compute_scoreboard(balls, team_a=m.team_a, team_b=m.team_b, overs_per_innings=m.overs_per_innings)
         out.append(
             {
                 "id": m.id,
@@ -43,7 +47,7 @@ async def get_match(match_id: str, db: AsyncSession = Depends(get_db)) -> dict:
 
     b_res = await db.execute(select(Ball).where(Ball.match_id == match_id).order_by(Ball.seq.asc()))
     balls = list(b_res.scalars().all())
-    sb = compute_scoreboard(balls, team_a=match.team_a, team_b=match.team_b)
+    sb = compute_scoreboard(balls, team_a=match.team_a, team_b=match.team_b, overs_per_innings=match.overs_per_innings)
 
     sum_res = await db.execute(
         select(InningsSummary)
@@ -125,3 +129,16 @@ async def simulate_ball(
 ) -> dict:
     ball = await emit_ball(db, match_id, custom=payload)
     return {"ball": BallOut.model_validate(ball).model_dump(mode="json")}
+
+
+class ReactionRequest(BaseModel):
+    emoji: Literal["🔥", "🏏", "💀", "👏", "😱"]
+
+
+@router.post("/{match_id}/react", status_code=status.HTTP_202_ACCEPTED)
+async def send_reaction(match_id: str, payload: ReactionRequest) -> dict:
+    await ws_hub.broadcast(
+        match_id,
+        {"type": "reaction", "id": str(uuid.uuid4()), "emoji": payload.emoji},
+    )
+    return {"ok": True}
