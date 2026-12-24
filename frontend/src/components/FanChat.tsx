@@ -36,22 +36,22 @@ export default function FanChat({ matchId, messages, user }: FanChatProps) {
   }
 
   return (
-    <div className="flex flex-col rounded-xl border border-emerald-900/60 bg-pitch-900/50 p-4">
+    <div className="glass-card flex flex-col rounded-xl p-4">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-bold text-white">Live Fan Chat</h2>
-        <span className="text-[11px] text-emerald-300/70">AI-moderated · 5 msgs / 10s</span>
+        <h2 className="text-sm font-extrabold text-white">Live Fan Chat</h2>
+        <span className="font-mono text-[10px] text-slate-400">AI-moderated · 5/10s</span>
       </div>
 
       <div className="max-h-72 space-y-2 overflow-y-auto pr-1" aria-live="polite">
         {messages.length === 0 ? (
-          <p className="py-6 text-center text-xs text-emerald-300/70">
+          <p className="py-6 text-center text-xs text-slate-400">
             No messages yet. Start the match banter!
           </p>
         ) : (
           messages.map((m) => (
-            <div key={m.id} className="rounded-lg bg-black/30 px-3 py-2 text-sm">
-              <span className="font-semibold text-emerald-400">{m.user_name}: </span>
-              <span className="text-emerald-50">{m.text}</span>
+            <div key={m.id} className="rounded-lg border border-white/[0.06] bg-black/30 px-3 py-2 text-sm">
+              <span className="font-bold text-sky-400">{m.user_name}: </span>
+              <span className="text-slate-100">{m.text}</span>
             </div>
           ))
         )}
@@ -64,8 +64,8 @@ export default function FanChat({ matchId, messages, user }: FanChatProps) {
       )}
 
       {!user ? (
-        <div className="mt-3 rounded-lg bg-black/30 p-3 text-xs text-emerald-200">
-          <Link href="/auth" className="font-semibold text-emerald-400 underline">
+        <div className="mt-3 rounded-xl border border-white/10 bg-black/30 p-3 text-xs text-slate-300">
+          <Link href="/auth" className="font-bold text-sky-400 underline">
             Sign in
           </Link>{" "}
           to join the live fan chat.
@@ -79,13 +79,13 @@ export default function FanChat({ matchId, messages, user }: FanChatProps) {
             placeholder="Say something nice..."
             maxLength={500}
             aria-label="Chat message"
-            className="flex-1 rounded-xl border border-emerald-800 bg-pitch-950 px-3 py-2 text-sm text-white placeholder:text-emerald-400/50 focus:border-emerald-400 focus:outline-none"
+            className="flex-1 rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
           />
           <button
             type="submit"
             disabled={sending || !text.trim()}
             aria-label="Send chat message"
-            className="inline-flex items-center justify-center rounded-xl bg-emerald-500 px-3.5 py-2 text-sm font-bold text-black hover:bg-emerald-400 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-emerald-300"
+            className="inline-flex items-center justify-center rounded-xl bg-sky-400 px-3.5 py-2 text-sm font-bold text-slate-950 hover:bg-sky-300 disabled:opacity-50 transition"
           >
             <Send className="h-4 w-4" />
           </button>

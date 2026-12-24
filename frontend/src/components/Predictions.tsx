@@ -59,27 +59,27 @@ export default function Predictions({
   }
 
   return (
-    <div className="space-y-5">
-      <div className="rounded-xl border border-emerald-900/60 bg-pitch-900/50 p-4">
+    <div className="space-y-4">
+      <div className="glass-card rounded-xl p-4">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-bold text-white">
-              Predict Over {targetOver} Runs (Innings {currentInnings})
+            <h2 className="text-sm font-extrabold text-white">
+              Predict Over {targetOver} <span className="text-sky-400">· Inn {currentInnings}</span>
             </h2>
-            <p className="text-xs text-emerald-300/70">
-              10 pts for exact bucket · 3 pts for adjacent · Locks when over starts
+            <p className="mt-0.5 text-[11px] text-slate-400">
+              10 pts exact · 3 pts adjacent · Locks when over starts
             </p>
           </div>
           {existingForTarget && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-1 font-mono text-xs font-bold text-amber-300">
               <Lock className="h-3 w-3" /> {existingForTarget.bucket}
             </span>
           )}
         </div>
 
         {!user ? (
-          <div className="mt-3 rounded-lg bg-black/30 p-3 text-xs text-emerald-200">
-            <Link href="/auth" className="font-semibold text-emerald-400 underline">
+          <div className="mt-3 rounded-xl border border-white/10 bg-black/30 p-3 text-xs text-slate-300">
+            <Link href="/auth" className="font-bold text-sky-400 underline">
               Sign in or sign up
             </Link>{" "}
             to submit over predictions and climb the leaderboard.
@@ -94,10 +94,10 @@ export default function Predictions({
                   type="button"
                   disabled={submitting || Boolean(existingForTarget)}
                   onClick={() => submitBucket(b)}
-                  className={`rounded-xl border px-3 py-2.5 text-sm font-bold transition focus:outline-none focus:ring-2 focus:ring-emerald-400 disabled:opacity-60 ${
+                  className={`rounded-xl border px-3 py-2.5 font-mono text-xs font-bold transition focus:outline-none focus:ring-2 focus:ring-sky-400 disabled:opacity-60 ${
                     selected
-                      ? "border-emerald-400 bg-emerald-500 text-black"
-                      : "border-emerald-800 bg-pitch-950 text-emerald-100 hover:border-emerald-500"
+                      ? "border-amber-400 bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/20"
+                      : "border-white/10 bg-white/[0.04] text-slate-100 hover:border-sky-400/60 hover:bg-sky-400/10"
                   }`}
                 >
                   {b} runs
@@ -111,26 +111,26 @@ export default function Predictions({
         {success && <p className="mt-2 text-xs text-emerald-400">{success}</p>}
       </div>
 
-      <div className="rounded-xl border border-emerald-900/60 bg-pitch-900/50 p-4">
-        <div className="flex items-center gap-2 text-sm font-bold text-white">
+      <div className="glass-card rounded-xl p-4">
+        <div className="flex items-center gap-2 text-sm font-extrabold text-white">
           <Trophy className="h-4 w-4 text-amber-400" />
           <span>Live Leaderboard</span>
         </div>
         {leaderboard.length === 0 ? (
-          <p className="mt-3 text-xs text-emerald-300/70">
+          <p className="mt-3 text-xs text-slate-400">
             No predictions scored yet. Be the first to predict!
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-emerald-900/50 text-sm">
+          <ul className="mt-3 divide-y divide-white/[0.06] text-sm">
             {leaderboard.map((entry, idx) => (
               <li key={entry.user_id} className="flex items-center justify-between py-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-5 text-xs font-bold text-emerald-400/80">#{idx + 1}</span>
-                  <span className="font-medium text-emerald-50">{entry.name}</span>
+                  <span className="w-5 font-mono text-xs font-bold text-amber-400">#{idx + 1}</span>
+                  <span className="font-semibold text-slate-100">{entry.name}</span>
                 </div>
-                <div className="text-right">
-                  <span className="font-bold text-emerald-400 tabular-nums">{entry.points} pts</span>
-                  <span className="ml-2 text-xs text-emerald-300/60">({entry.predictions_count})</span>
+                <div className="text-right font-mono">
+                  <span className="font-bold text-sky-400 tabular-nums">{entry.points} pts</span>
+                  <span className="ml-2 text-xs text-slate-500">({entry.predictions_count})</span>
                 </div>
               </li>
             ))}

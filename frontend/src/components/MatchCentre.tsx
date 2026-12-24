@@ -219,29 +219,29 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
   return (
     <div className="min-h-screen">
       {/* Top Broadcast Navbar */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#050b10]/85 backdrop-blur-lg">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#04070d]/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5 text-lg font-black tracking-tight text-white">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-sm font-black text-black shadow-lg shadow-emerald-500/20">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-sm font-black text-slate-950 shadow-lg shadow-sky-500/25">
               K
             </span>
             <span>
-              Krikbuzz <span className="text-emerald-400">Live</span>
+              Krikbuzz <span className="text-sky-400">Live</span>
             </span>
           </Link>
 
           <div className="flex items-center gap-2.5">
             {user ? (
               <div className="flex items-center gap-2">
-                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-emerald-200">
-                  <UserIcon className="h-3.5 w-3.5 text-emerald-400" />
+                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-sky-200">
+                  <UserIcon className="h-3.5 w-3.5 text-sky-400" />
                   {user.name}
                 </span>
                 <button
                   type="button"
                   onClick={handleLogout}
                   aria-label="Sign out"
-                  className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1 text-xs text-slate-300 hover:border-emerald-400 hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1 text-xs text-slate-300 hover:border-sky-400 hover:text-white transition"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span>Sign out</span>
@@ -250,7 +250,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
             ) : (
               <Link
                 href="/auth"
-                className="rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-extrabold text-black shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 transition"
+                className="rounded-full bg-gradient-to-r from-sky-400 to-blue-500 px-4 py-1.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-sky-500/25 hover:opacity-90 transition"
               >
                 Sign in / Join
               </Link>
@@ -309,12 +309,12 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
 
             {/* Desktop Left Column Tabs: Live Feed / Full Scorecard */}
             <div className="hidden lg:block space-y-3">
-              <div className="flex gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-1">
+              <div className="glass-card flex gap-1.5 rounded-xl p-1">
                 <button
                   type="button"
                   onClick={() => setLeftTab("feed")}
                   className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
-                    leftTab === "feed" ? "bg-emerald-500 text-black" : "text-slate-300 hover:text-white"
+                    leftTab === "feed" ? "bg-sky-400 text-slate-950 shadow" : "text-slate-300 hover:text-white"
                   }`}
                 >
                   <Radio className="h-3.5 w-3.5" /> Ball-by-Ball Commentary
@@ -323,7 +323,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
                   type="button"
                   onClick={() => setLeftTab("scorecard")}
                   className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
-                    leftTab === "scorecard" ? "bg-emerald-500 text-black" : "text-slate-300 hover:text-white"
+                    leftTab === "scorecard" ? "bg-sky-400 text-slate-950 shadow" : "text-slate-300 hover:text-white"
                   }`}
                 >
                   <ClipboardList className="h-3.5 w-3.5" /> Full Scorecard
@@ -338,8 +338,8 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
           <div className="space-y-4 lg:col-span-5">
             <div className="lg:sticky lg:top-20 space-y-4">
               {/* Crowd Pulse Bar */}
-              <div className="relative flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 backdrop-blur-md">
-                <span className="text-xs font-bold text-emerald-300">Crowd Pulse</span>
+              <div className="glass-card relative flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5">
+                <span className="text-xs font-extrabold text-sky-300">Crowd Pulse</span>
                 <div className="flex items-center gap-1.5">
                   {["🔥", "🏏", "💀", "👏", "😱"].map((emoji) => (
                     <button
@@ -347,7 +347,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
                       type="button"
                       onClick={() => sendReaction(emoji)}
                       aria-label={`React with ${emoji}`}
-                      className="rounded-lg bg-white/5 px-2.5 py-1 text-sm hover:scale-110 hover:bg-emerald-500/20 active:scale-95 transition"
+                      className="rounded-lg bg-white/5 px-2.5 py-1 text-sm hover:scale-110 hover:bg-sky-400/20 active:scale-95 transition"
                     >
                       {emoji}
                     </button>
@@ -365,7 +365,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
               </div>
 
               {/* Mobile-only 5-tab bar */}
-              <nav aria-label="Match sections" className="grid grid-cols-5 gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1 lg:hidden">
+              <nav aria-label="Match sections" className="glass-card grid grid-cols-5 gap-1 rounded-xl p-1 lg:hidden">
                 {[
                   { id: "feed" as MobileTab, label: "Live", icon: Radio },
                   { id: "scorecard" as MobileTab, label: "Card", icon: ClipboardList },
@@ -379,7 +379,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
                     onClick={() => setMobileTab(id)}
                     aria-pressed={mobileTab === id}
                     className={`flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-bold transition ${
-                      mobileTab === id ? "bg-emerald-500 text-black shadow" : "text-slate-300 hover:text-white"
+                      mobileTab === id ? "bg-sky-400 text-slate-950 shadow" : "text-slate-300 hover:text-white"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -412,7 +412,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
 
               {/* Desktop Right Column Fan Arena Tabs */}
               <div className="hidden lg:block space-y-3">
-                <div className="grid grid-cols-3 gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1">
+                <div className="glass-card grid grid-cols-3 gap-1 rounded-xl p-1">
                   {[
                     { id: "predict" as DesktopRightTab, label: "Predict & Rank", icon: Trophy },
                     { id: "chat" as DesktopRightTab, label: "Fan Chat", icon: MessageSquare },
@@ -423,7 +423,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
                       type="button"
                       onClick={() => setRightTab(id)}
                       className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
-                        rightTab === id ? "bg-emerald-500 text-black shadow" : "text-slate-300 hover:text-white"
+                        rightTab === id ? "bg-sky-400 text-slate-950 shadow" : "text-slate-300 hover:text-white"
                       }`}
                     >
                       <Icon className="h-3.5 w-3.5" />
