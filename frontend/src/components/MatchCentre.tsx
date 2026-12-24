@@ -9,6 +9,7 @@ import CelebrationBurst, { BurstEvent } from "@/components/CelebrationBurst";
 import CricketGround from "@/components/CricketGround";
 import FanChat from "@/components/FanChat";
 import MatchInsights from "@/components/MatchInsights";
+import PreMatchBriefing from "@/components/PreMatchBriefing";
 import Predictions from "@/components/Predictions";
 import Scoreboard from "@/components/Scoreboard";
 import ScorecardTab from "@/components/ScorecardTab";
@@ -371,7 +372,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
                 <MatchInsights match={match} />
               </>
             ) : (
-              <div className="h-52 animate-pulse rounded-2xl bg-white/5" aria-busy="true" />
+              <PreMatchBriefing />
             )}
 
             {/* Admin Match Director */}
