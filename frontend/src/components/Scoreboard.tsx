@@ -21,6 +21,9 @@ export default function Scoreboard({
 }: ScoreboardProps) {
   const sb = match.scoreboard;
   const recentBalls = balls.slice(-6);
+  const strikerStats = sb.batters.find((b) => b.name === sb.current_batter);
+  const nonStrikerStats = sb.batters.find((b) => b.name === sb.current_non_striker);
+  const bowlerStats = sb.bowlers.find((b) => b.name === sb.current_bowler);
 
   const statusBadge = {
     live: { label: "LIVE", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" },
@@ -78,14 +81,34 @@ export default function Scoreboard({
       </div>
 
       {(sb.current_batter || sb.current_bowler) && (
-        <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-black/30 px-3 py-2 text-xs text-emerald-100/90">
-          <div className="truncate">
-            <span className="text-emerald-400/70">Bat: </span>
-            <span className="font-semibold">{sb.current_batter || "—"}</span>
+        <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-black/35 px-3 py-2 text-xs text-emerald-100/90">
+          <div className="space-y-0.5 truncate">
+            <div className="truncate">
+              <span className="font-bold text-yellow-300">{sb.current_batter || "—"}*</span>
+              {strikerStats && (
+                <span className="ml-1.5 font-mono text-[11px] text-emerald-300">
+                  {strikerStats.runs}({strikerStats.balls})
+                </span>
+              )}
+            </div>
+            {sb.current_non_striker && (
+              <div className="truncate text-[11px] text-emerald-200/70">
+                {sb.current_non_striker}
+                {nonStrikerStats && (
+                  <span className="ml-1.5 font-mono">
+                    {nonStrikerStats.runs}({nonStrikerStats.balls})
+                  </span>
+                )}
+              </div>
+            )}
           </div>
-          <div className="truncate text-right">
-            <span className="text-emerald-400/70">Bowl: </span>
-            <span className="font-semibold">{sb.current_bowler || "—"}</span>
+          <div className="flex flex-col justify-center text-right truncate">
+            <div className="truncate font-semibold text-sky-300">{sb.current_bowler || "—"}</div>
+            {bowlerStats && (
+              <div className="font-mono text-[11px] text-emerald-300/80">
+                {bowlerStats.wickets}-{bowlerStats.runs} ({bowlerStats.overs} ov)
+              </div>
+            )}
           </div>
         </div>
       )}

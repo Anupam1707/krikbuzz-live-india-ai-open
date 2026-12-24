@@ -2,18 +2,20 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { LogOut, MessageSquare, Radio, Sparkles, Trophy, User as UserIcon } from "lucide-react";
+import { ClipboardList, LogOut, MessageSquare, Radio, Sparkles, Trophy, User as UserIcon } from "lucide-react";
 import AskMatch from "@/components/AskMatch";
 import BallFeed from "@/components/BallFeed";
+import CricketGround from "@/components/CricketGround";
 import FanChat from "@/components/FanChat";
 import MatchInsights from "@/components/MatchInsights";
 import Predictions from "@/components/Predictions";
 import Scoreboard from "@/components/Scoreboard";
+import ScorecardTab from "@/components/ScorecardTab";
 import { apiFetch, clearAuth, getStoredUser } from "@/lib/api";
 import { Ball, ChatMessage, LeaderboardEntry, MatchData, Prediction, User } from "@/lib/types";
 import { MatchWsClient, WsStatus } from "@/lib/ws";
 
-type Tab = "feed" | "predict" | "chat" | "ask";
+type Tab = "feed" | "scorecard" | "predict" | "chat" | "ask";
 
 export default function MatchCentre({ matchId }: { matchId: string }) {
   const [match, setMatch] = useState<MatchData | null>(null);
@@ -266,6 +268,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
               wicketAlerts={wicketAlerts}
               onToggleWicketAlerts={toggleWicketAlerts}
             />
+            <CricketGround match={match} balls={balls} />
             <MatchInsights match={match} />
           </>
         ) : (
@@ -331,9 +334,10 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
           </div>
         )}
 
-        <nav aria-label="Match sections" className="grid grid-cols-4 gap-1.5 rounded-xl bg-pitch-900/80 p-1">
+        <nav aria-label="Match sections" className="grid grid-cols-5 gap-1 rounded-xl bg-pitch-900/80 p-1">
           {[
             { id: "feed" as Tab, label: "Live", icon: Radio },
+            { id: "scorecard" as Tab, label: "Card", icon: ClipboardList },
             { id: "predict" as Tab, label: "Predict", icon: Trophy },
             { id: "chat" as Tab, label: "Chat", icon: MessageSquare },
             { id: "ask" as Tab, label: "Ask AI", icon: Sparkles },
@@ -343,7 +347,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
               type="button"
               onClick={() => setTab(id)}
               aria-pressed={tab === id}
-              className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition focus:outline-none focus:ring-2 focus:ring-emerald-400 ${
+              className={`flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-bold transition focus:outline-none focus:ring-2 focus:ring-emerald-400 ${
                 tab === id
                   ? "bg-emerald-500 text-black shadow"
                   : "text-emerald-200/80 hover:text-white"
@@ -356,6 +360,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
         </nav>
 
         {tab === "feed" && <BallFeed balls={balls} loading={loading} />}
+        {tab === "scorecard" && match && <ScorecardTab match={match} />}
         {tab === "predict" && match && (
           <Predictions
             matchId={matchId}
