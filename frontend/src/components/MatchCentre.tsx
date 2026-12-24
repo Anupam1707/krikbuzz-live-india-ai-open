@@ -219,21 +219,61 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
   return (
     <div className="min-h-screen">
       {/* Top Broadcast Navbar */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#04070d]/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5 text-lg font-black tracking-tight text-white">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-sm font-black text-slate-950 shadow-lg shadow-sky-500/25">
-              K
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#04070d]/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5 shrink-0">
+            <span className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 text-slate-950 shadow-lg shadow-sky-500/20">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M8.5 5.5c2.5 4 2.5 9 0 13" strokeDasharray="2 2" />
+                <path d="M15.5 5.5c-2.5 4-2.5 9 0 13" strokeDasharray="2 2" />
+              </svg>
             </span>
-            <span>
-              Krikbuzz <span className="text-sky-400">Live</span>
-            </span>
+            <div className="leading-none">
+              <div className="text-base sm:text-lg font-black tracking-tight text-white">
+                Krikbuzz <span className="text-sky-400">Live</span>
+              </div>
+              <div className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                AI Match Centre
+              </div>
+            </div>
           </Link>
 
-          <div className="flex items-center gap-2.5">
+          {/* Center Live Match & AI Telemetry Ticker */}
+          {match && (
+            <div className="hidden md:flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-bold text-white">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                {match.team_a} vs {match.team_b}
+              </span>
+              <span className="text-white/20">|</span>
+              <span className="font-mono font-bold text-sky-300 tabular-nums">
+                {match.scoreboard.batting_team} {match.scoreboard.runs}/{match.scoreboard.wickets} ({match.scoreboard.overs})
+              </span>
+              <span className="text-white/20">|</span>
+              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-300">
+                <Sparkles className="h-3 w-3" />
+                Ball #{match.scoreboard.last_seq}
+              </span>
+            </div>
+          )}
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setRightTab("ask");
+                setMobileTab("ask");
+              }}
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1.5 text-xs font-bold text-sky-300 hover:bg-sky-400/20 transition"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Ask AI
+            </button>
+
             {user ? (
               <div className="flex items-center gap-2">
-                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-sky-200">
+                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200">
                   <UserIcon className="h-3.5 w-3.5 text-sky-400" />
                   {user.name}
                 </span>
@@ -241,7 +281,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
                   type="button"
                   onClick={handleLogout}
                   aria-label="Sign out"
-                  className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1 text-xs text-slate-300 hover:border-sky-400 hover:text-white transition"
+                  className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1.5 text-xs text-slate-300 hover:border-sky-400 hover:text-white transition"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span>Sign out</span>
