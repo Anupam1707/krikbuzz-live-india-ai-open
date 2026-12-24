@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ClipboardList, LogOut, MessageSquare, Radio, Sparkles, Trophy, User as UserIcon, Volume2, VolumeX } from "lucide-react";
 import AskMatch from "@/components/AskMatch";
 import BallFeed from "@/components/BallFeed";
+import CelebrationBurst, { BurstEvent } from "@/components/CelebrationBurst";
 import CricketGround from "@/components/CricketGround";
 import FanChat from "@/components/FanChat";
 import MatchInsights from "@/components/MatchInsights";
@@ -37,6 +38,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
   const [wicketAlerts, setWicketAlerts] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [floatingReactions, setFloatingReactions] = useState<{ id: string; emoji: string }[]>([]);
+  const [burst, setBurst] = useState<BurstEvent | null>(null);
 
   const wsRef = useRef<MatchWsClient | null>(null);
   const wicketAlertsRef = useRef(false);
@@ -107,6 +109,15 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
                 }
                 return [...prev, ball];
               });
+              if (ball.is_wicket || ball.runs_off_bat === 6 || ball.runs_off_bat === 4) {
+                const kind = ball.is_wicket ? "wicket" : ball.runs_off_bat === 6 ? "six" : "four";
+                setBurst({
+                  id: ball.seq,
+                  kind,
+                  subtitle: `${ball.bowler} → ${ball.batter}`,
+                });
+                setTimeout(() => setBurst((cur) => (cur?.id === ball.seq ? null : cur)), 1900);
+              }
               if (soundOnRef.current) {
                 if (ball.is_wicket) playWicketRattle();
                 else if (ball.runs_off_bat === 6) playBoundaryCheer(true);
@@ -230,6 +241,7 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
   return (
     <div className="min-h-screen">
       <SplashIntro />
+      <CelebrationBurst event={burst} />
       {/* Tricolour Stadium Ribbon */}
       <div className="h-[3px] w-full bg-gradient-to-r from-[#FF9933] via-white to-[#138808]" />
       {/* Top Broadside Navbar */}
@@ -323,6 +335,17 @@ export default function MatchCentre({ matchId }: { matchId: string }) {
           </div>
         </div>
       </header>
+
+      {/* Live Broadsheet Newsroom Ticker */}
+      <div className="overflow-hidden border-b-2 border-[#111111] bg-[#111111] py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#FFCC00]">
+        <div className="animate-ticker">
+          {[0, 1].map((dup) => (
+            <span key={dup} className="whitespace-nowrap pr-8">
+              ● LIVE PAVILION: {match ? `${match.team_a} vs ${match.team_b} · ${match.scoreboard.batting_team} ${match.scoreboard.runs}/${match.scoreboard.wickets} (${match.scoreboard.overs} OV) · CRR ${match.scoreboard.run_rate.toFixed(2)}` : "LOADING MATCH"} · OVER PREDICTIONS OPEN · AI ANALYST ONLINE · CROWD PULSE ACTIVE ·
+            </span>
+          ))}
+        </div>
+      </div>
 
       <main className="mx-auto max-w-7xl px-3 pb-20 pt-4 sm:px-6">
         {error && (

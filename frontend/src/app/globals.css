@@ -68,3 +68,33 @@ body {
 .animate-dhamaka {
   animation: dhamakaZoom 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+@keyframes tickerScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-ticker {
+  display: flex;
+  width: max-content;
+  animation: tickerScroll 24s linear infinite;
+}
+
+@keyframes confettiDrop {
+  0% {
+    opacity: 1;
+    transform: translateY(-20px) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(160px) rotate(260deg) scale(0.7);
+  }
+}
+
+.animate-confetti {
+  animation: confettiDrop 1.4s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
