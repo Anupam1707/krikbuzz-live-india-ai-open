@@ -1,6 +1,9 @@
 # Krikbuzz Live — Real-Time AI Cricket Match Centre
 
-A mobile-first, real-time cricket match centre built with **Python (FastAPI)**, **Supabase (PostgreSQL)**, **Redis Pub/Sub**, and **Next.js (TypeScript + Tailwind CSS)**.
+A mobile-first, real-time cricket match centre (**The Raw Pavilion** — Daylight Editorial Brutalist UI) built with **Python (FastAPI)**, **Supabase (PostgreSQL)**, **Redis Pub/Sub**, and **Next.js (TypeScript + Tailwind CSS)**.
+
+- **Live App (Incognito-ready)**: https://krikbuzz-live-india-ai-open.vercel.app
+- **Backend Health Check**: https://krikbuzz-live-india-ai-open-hfm3.onrender.com/api/health
 
 ---
 
