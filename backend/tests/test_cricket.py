@@ -73,3 +73,17 @@ def test_over_locking():
     assert is_over_locked(balls, 1) is True
     assert is_over_locked(balls, 2) is True
     assert is_over_locked(balls, 3) is False
+
+
+def test_innings_two_target_and_required_run_rate():
+    balls = [
+        _ball(seq=1, innings=1, over_num=1, runs_off_bat=6, total_runs=6),
+        _ball(seq=2, innings=1, over_num=1, runs_off_bat=4, total_runs=4),
+        _ball(seq=3, innings=2, over_num=1, runs_off_bat=2, total_runs=2, batter="T. Head", bowler="J. Bumrah"),
+    ]
+    sb = compute_scoreboard(balls, team_a="IND", team_b="AUS", overs_per_innings=2)
+    assert sb["current_innings"] == 2
+    assert sb["target"] == 11
+    assert sb["runs"] == 2
+    # 9 runs needed off 11 remaining balls -> (9 * 6) / 11 = 4.91
+    assert sb["required_run_rate"] == pytest.approx(4.91, abs=0.01)
